@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>小小演說家 - 國小演講陪練機器人</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="hero">
+      <div>
+        <p class="eyebrow">國小演講比賽練習</p>
+        <h1>小小演說家 <span>影音陪練機器人</span></h1>
+        <p class="subtitle">抽題、上台說、看見自己的台風，練出自信與表達力。</p>
+      </div>
+      <div class="coach" aria-label="演講小老師">
+        <div class="coach-face"><i></i><i></i></div>
+        <div class="coach-speech" id="coachSpeech">嗨！今天我們不只練內容，也一起練笑容和站姿。</div>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <section class="panel controls" aria-labelledby="settingsTitle">
+        <div class="panel-title"><p>第一步</p><h2 id="settingsTitle">設定挑戰</h2></div>
+        <label class="field"><span>年級</span>
+          <select id="grade">
+            <option value="lower">低年級（一、二年級）</option>
+            <option value="middle" selected>中年級（三、四年級）</option>
+            <option value="upper">高年級（五、六年級）</option>
+          </select>
+        </label>
+        <label class="field"><span>演講時間</span>
+          <select id="duration">
+            <option value="60">1 分鐘入門</option>
+            <option value="120" selected>2 分鐘挑戰</option>
+            <option value="180">3 分鐘比賽</option>
+          </select>
+        </label>
+        <label class="field"><span>題目</span><select id="topicSelect"></select></label>
+        <label class="field hidden" id="customWrap"><span>自訂題目</span>
+          <input id="customTopic" maxlength="30" placeholder="例如：我最想感謝的人">
+        </label>
+        <div class="button-row">
+          <button class="button secondary" id="randomTopic">隨機抽題</button>
+          <button class="button secondary" id="newTip">給我提示</button>
+        </div>
+        <article class="prompt-card">
+          <p>今天的題目</p>
+          <h3 id="activeTopic">一次勇敢的嘗試</h3>
+          <div id="speakingPrompts" class="prompt-list"></div>
+          <button class="text-button" id="readExample">聽示範開頭</button>
+        </article>
+      </section>
+
+      <section class="panel stage" aria-labelledby="practiceTitle">
+        <div class="panel-title"><p>第二步</p><h2 id="practiceTitle">開始演講</h2></div>
+        <div class="phase" id="phaseLabel">準備好了嗎？</div>
+        <div class="timer" id="timer" aria-live="polite">02:00</div>
+        <div class="progress"><div id="timerProgress"></div></div>
+        <div class="button-row stage-buttons">
+          <button class="button primary" id="prepareButton">準備 30 秒</button>
+          <button class="button accent" id="speakButton">開始演講</button>
+          <button class="button danger hidden" id="stopButton">演講結束</button>
+        </div>
+        <div class="status" id="micStatus"><span class="dot"></span>使用 Chrome 或 Edge 可自動將聲音轉成文字。</div>
+        <label class="transcript"><span>演講內容 <small>可直接修改或貼上講稿</small></span>
+          <textarea id="transcript" placeholder="演講時辨識到的文字會出現在這裡，也可以自己輸入練習內容。"></textarea>
+        </label>
+        <button class="button evaluate" id="evaluateButton">請小老師評分</button>
+      </section>
+
+      <section class="panel camera" aria-labelledby="cameraTitle">
+        <div class="panel-title"><p>新增功能</p><h2 id="cameraTitle">台風攝影棚</h2></div>
+        <p class="camera-guide">開啟鏡頭後，請讓臉部與上半身入鏡。影片只在目前頁面預覽，不會上傳。</p>
+        <div class="camera-frame">
+          <video id="cameraVideo" autoplay muted playsinline></video>
+          <canvas id="snapshotCanvas" class="hidden"></canvas>
+          <div class="camera-placeholder" id="cameraPlaceholder">準備好後開啟攝影機</div>
+        </div>
+        <div class="button-row camera-actions">
+          <button class="button accent" id="startCamera">開啟攝影</button>
+          <button class="button secondary" id="captureMoment" disabled>拍下姿勢</button>
+          <button class="button danger hidden" id="stopCamera">關閉</button>
+        </div>
+        <div class="status" id="cameraStatus"><span class="dot"></span>尚未開啟鏡頭。</div>
+        <fieldset class="self-check">
+          <legend>看著預覽，勾選你有做到的事</legend>
+          <label><input type="checkbox" id="postureCheck"> 身體站直，肩膀放鬆</label>
+          <label><input type="checkbox" id="eyeCheck"> 常常看向鏡頭或聽眾</label>
+          <label><input type="checkbox" id="smileCheck"> 開頭與結尾帶著自然笑容</label>
+          <label><input type="checkbox" id="gestureCheck"> 手勢自然，不一直晃動</label>
+        </fieldset>
+        <button class="button visual-evaluate" id="visualEvaluate">評量儀態與表情</button>
+        <div class="visual-report hidden" id="visualReport">
+          <div class="visual-head"><strong id="visualScore">0</strong><span>台風分</span></div>
+          <div id="visualBars" class="score-bars"></div>
+          <p id="visualAdvice"></p>
+        </div>
+      </section>
+
+      <section class="panel feedback" aria-labelledby="feedbackTitle">
+        <div class="panel-title"><p>第三步</p><h2 id="feedbackTitle">演講報告</h2></div>
+        <div class="empty-report" id="emptyReport">
+          <strong>完成演講後</strong>
+          <p>我會從內容、結構、表達與時間，給你下一次任務。</p>
+        </div>
+        <div class="report hidden" id="report">
+          <div class="total-score"><div><span id="totalScore">0</span><small>總分</small></div><p id="scoreMessage"></p></div>
+          <div id="scoreBars" class="score-bars"></div>
+          <section class="notes good"><h3>你做得很棒</h3><ul id="strengths"></ul></section>
+          <section class="notes improve"><h3>下一次挑戰</h3><ul id="improvements"></ul></section>
+          <section class="mission"><p>小老師任務</p><strong id="missionText"></strong></section>
+        </div>
+        <section class="history">
+          <div class="history-header"><h3>練習足跡</h3><button class="text-button hidden" id="clearHistory">清除</button></div>
+          <div id="historyList"><p class="muted">還沒有練習紀錄。</p></div>
+        </section>
+      </section>
+    </main>
+    <footer>鏡頭評量是練習輔助：裝置支援時會檢查是否穩定入鏡；笑容、眼神與手勢需由學生或老師一起觀察確認。</footer>
+    <script src="app.js"></script>
+  </body>
+</html>
